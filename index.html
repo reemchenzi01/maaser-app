@@ -70,6 +70,28 @@
     display: inline-flex; align-items: center; justify-content: center; padding: 0 10px;
   }
   .icon-btn:active { background: rgba(255,255,255,0.22); transform: scale(0.97); }
+  .icon-btn.pending-alert {
+    background: #f59e0b; border-color: #fef3c7; color: #0f2942; font-weight: 800;
+  }
+  .pending-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--amber-bg); border: 1.5px solid var(--amber-border);
+    border-radius: 16px; padding: 11px 14px; margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .pending-banner.show { display: flex; }
+  .pending-banner .pb-txt { font-size: 13.5px; font-weight: 800; color: var(--amber); }
+  .reject-box {
+    margin-top: 10px; padding: 10px 11px; border-radius: 12px;
+    background: var(--red-bg); border: 1px solid var(--red-border); display: none;
+  }
+  .reject-box.open { display: block; }
+  .reject-box input {
+    width: 100%; min-height: 38px; border-radius: 10px; border: 1.5px solid var(--red-border);
+    background: #fff; padding: 0 10px; font-family: inherit; font-size: 13.5px; color: var(--ink);
+    margin-bottom: 8px;
+  }
+  #pendingModal .modal-card { max-width: 540px; }
   .balance-row {
     display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
     gap: 10px; margin-top: 14px; padding-top: 12px;
@@ -433,6 +455,7 @@
       <div class="hero-actions">
         <button class="icon-btn install" type="button" id="btnInstall" style="display:none;" title="התקנת אפליקציה">התקנה</button>
         <button class="icon-btn" type="button" id="btnLock" title="נעילה">נעל</button>
+        <button class="icon-btn" type="button" id="btnPending" title="ממתינים לאישור">אישורים</button>
         <button class="icon-btn" type="button" id="btnRefresh" title="רענון נתונים">רענון</button>
         <a class="icon-btn" id="sheetLink" href="#" target="_blank" rel="noopener">גיליון</a>
       </div>
@@ -485,13 +508,10 @@
     טוען את הגיליון שלך...
   </div>
 
-  <!-- Pending Approvals Queue (shown when any unapproved or blank-amount income exists) -->
-  <div class="pending-card" id="pendingCard" style="display:none;">
-    <div class="pending-header">
-      <div class="pending-title">⏳ ממתינים לאישור</div>
-      <span class="pending-cnt" id="pendingCount">0</span>
-    </div>
-    <div id="pendingList"></div>
+  <!-- Compact Pending Approvals Banner (opens popup modal) -->
+  <div class="pending-banner" id="pendingBanner" role="button" tabindex="0">
+    <span class="pb-txt" id="pendingBannerText">⏳ יש תנועות שממתינות לאישור או דחייה</span>
+    <button type="button" class="btn-sm primary" id="btnOpenPendingBanner">פתח לבדיקה</button>
   </div>
 
   <!-- VIEW 1: INCOME -->
@@ -774,6 +794,28 @@
   </div>
 </div>
 
+<!-- Pending Approvals & Rejections Popup Modal -->
+<div class="modal-backdrop" id="pendingModal" role="dialog" aria-modal="true" aria-labelledby="pendingModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="modal-title" id="pendingModalTitle">⏳ ממתינים לאישור ודחייה</div>
+        <span class="pending-cnt" id="pendingModalCount">0</span>
+      </div>
+      <button type="button" class="modal-close" id="btnClosePendingModal" aria-label="סגירה">×</button>
+    </div>
+    <div class="filter-bar" id="pendingFilterBar" style="margin-bottom:12px;">
+      <button type="button" class="pill active" data-pfilter="all">הכל</button>
+      <button type="button" class="pill" data-pfilter="donation">תרומות</button>
+      <button type="button" class="pill" data-pfilter="income">הכנסות</button>
+    </div>
+    <div id="pendingList"></div>
+    <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+      <button type="button" class="btn-sm" id="btnPendingLater" style="min-height:40px;padding:0 16px;">סגור (אחר כך)</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzr88DbNSQMVPvXtpBOY41uiVxJHp14Cwn_fpF3ZHeR57Mufd0YUEwJ72NMja3z9PoFkw/exec';
 const KEY_STORAGE_KEY = 'maaser_access_key_v1';
@@ -788,6 +830,9 @@ let APP_DATA = null;
 let CURRENT_VIEW = 'income';
 let REC_FILTER = 'active';
 let SELECTED_YEARS = [];
+let PENDING_FILTER = 'all';
+let PENDING_MODAL_AUTO_SHOWN = false;
+let PENDING_OPENED_MANUALLY = false;
 const HEB_MONTHS = ['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב','דצמ'];
 
 function esc(s) {
@@ -947,20 +992,79 @@ function fillSelect(id, items) {
   if (prev && items.indexOf(prev) >= 0) el.value = prev;
 }
 
+function openPendingModal(manual) {
+  PENDING_OPENED_MANUALLY = Boolean(manual);
+  document.getElementById('pendingModal').classList.add('open');
+}
+
+function closePendingModal() {
+  document.getElementById('pendingModal').classList.remove('open');
+  PENDING_OPENED_MANUALLY = false;
+}
+
 function renderPendingApprovals() {
   const list = (APP_DATA && APP_DATA.pendingApprovals) || [];
-  const card = document.getElementById('pendingCard');
+  const rejCnt = Number((APP_DATA && APP_DATA.recentRejectionsCount) || 0);
+  const btn = document.getElementById('btnPending');
+  const banner = document.getElementById('pendingBanner');
+  const bannerTxt = document.getElementById('pendingBannerText');
+  const modalCnt = document.getElementById('pendingModalCount');
+  const modalEl = document.getElementById('pendingModal');
   const wrap = document.getElementById('pendingList');
-  document.getElementById('pendingCount').textContent = String(list.length);
+
+  if (btn) {
+    btn.textContent = list.length ? ('אישורים (' + list.length + ')') : 'אישורים';
+    btn.classList.toggle('pending-alert', list.length > 0);
+  }
+  if (modalCnt) modalCnt.textContent = String(list.length);
+
+  if (banner && bannerTxt) {
+    if (list.length > 0) {
+      const donN = list.filter(x => x.kind === 'donation').length;
+      const incN = list.length - donN;
+      const parts = [];
+      if (donN) parts.push(donN + ' תרומות');
+      if (incN) parts.push(incN + ' הכנסות');
+      bannerTxt.textContent = '⏳ ממתינים לאישור או דחייה: ' + parts.join(' ו־');
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  // Auto-open popup once per load when pending items exist
+  if (list.length > 0 && !PENDING_MODAL_AUTO_SHOWN) {
+    PENDING_MODAL_AUTO_SHOWN = true;
+    openPendingModal(false);
+  } else if (list.length === 0 && modalEl && modalEl.classList.contains('open') && !PENDING_OPENED_MANUALLY) {
+    closePendingModal();
+  }
+
+  const filtered = list.filter(it => {
+    if (PENDING_FILTER === 'donation') return it.kind === 'donation';
+    if (PENDING_FILTER === 'income') return it.kind !== 'donation';
+    return true;
+  });
+
   if (!list.length) {
-    card.style.display = 'none';
+    wrap.innerHTML =
+      '<div class="empty-state">' +
+        'אין כרגע תרומות או הכנסות שממתינות לאישור.<br>' +
+        'כל תנועה אוטומטית מרייזאפ, מקבלות בדרייב ומהכנסות קבע תופיע כאן לאישור או דחייה לפני שתיכנס לחישוב.' +
+        (rejCnt > 0 ? ('<div style="margin-top:8px;font-size:12px;color:var(--muted);">דחיות מתועדות בגיליון: ' + rejCnt + '</div>') : '') +
+      '</div>';
     return;
   }
-  card.style.display = 'block';
+
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="empty-state">אין תנועות ממתינות בסינון שנבחר.</div>';
+    return;
+  }
+
   const catOpts = (APP_DATA.categories || []);
   const donTypeOpts = (APP_DATA.donationTypes || ['חד־פעמי', 'התאמה / החזר']);
 
-  wrap.innerHTML = list.map(it => {
+  wrap.innerHTML = filtered.map(it => {
     const isDon = it.kind === 'donation';
     const uid = (isDon ? 'don-' : 'inc-') + it.rowNum;
     const titleTxt = isDon ? (it.org || it.description) : it.description;
@@ -988,7 +1092,14 @@ function renderPendingApprovals() {
             : '<button type="button" class="btn-sm emerald" data-pend-quick="' + uid + '" data-pend-kind="' + (isDon ? 'donation' : 'income') + '" data-pend-row="' + it.rowNum + '" data-pend-desc="' + esc(titleTxt) + '" data-pend-fixed="' + it.amount + '">אשר ✓</button>'
           ) +
           '<button type="button" class="btn-sm" data-pend-toggle="' + uid + '">עריכה</button>' +
-          '<button type="button" class="btn-sm danger" data-pend-del="' + uid + '" data-pend-kind="' + (isDon ? 'donation' : 'income') + '" data-pend-row="' + it.rowNum + '" data-pend-desc="' + esc(titleTxt) + '">מחק</button>' +
+          '<button type="button" class="btn-sm danger" data-pend-rej-toggle="' + uid + '">דחה ✕</button>' +
+        '</div>' +
+        '<div class="reject-box" id="pend-rej-' + uid + '">' +
+          '<input type="text" id="pr-reason-' + uid + '" placeholder="סיבת דחייה (רשות — נשמר בגיליון הדחיות)" maxlength="180" />' +
+          '<div style="display:flex;gap:7px;">' +
+            '<button type="button" class="btn-sm danger" style="font-weight:800;" data-pend-rej-confirm="' + uid + '" data-pend-kind="' + (isDon ? 'donation' : 'income') + '" data-pend-row="' + it.rowNum + '" data-pend-desc="' + esc(titleTxt) + '">אשר דחייה ✕</button>' +
+            '<button type="button" class="btn-sm" data-pend-rej-cancel="' + uid + '">ביטול</button>' +
+          '</div>' +
         '</div>' +
         '<div class="pending-edit-box" id="pend-edit-' + uid + '">' +
           '<div class="row-2">' +
@@ -1013,7 +1124,23 @@ function renderPendingApprovals() {
 
   wrap.querySelectorAll('[data-pend-toggle]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.getElementById('pend-edit-' + btn.dataset.pendToggle).classList.toggle('open');
+      const uid = btn.dataset.pendToggle;
+      document.getElementById('pend-rej-' + uid).classList.remove('open');
+      document.getElementById('pend-edit-' + uid).classList.toggle('open');
+    });
+  });
+
+  wrap.querySelectorAll('[data-pend-rej-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const uid = btn.dataset.pendRejToggle;
+      document.getElementById('pend-edit-' + uid).classList.remove('open');
+      document.getElementById('pend-rej-' + uid).classList.toggle('open');
+    });
+  });
+
+  wrap.querySelectorAll('[data-pend-rej-cancel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('pend-rej-' + btn.dataset.pendRejCancel).classList.remove('open');
     });
   });
 
@@ -1085,24 +1212,28 @@ function renderPendingApprovals() {
     });
   });
 
-  wrap.querySelectorAll('[data-pend-del]').forEach(btn => {
+  wrap.querySelectorAll('[data-pend-rej-confirm]').forEach(btn => {
     btn.addEventListener('click', async () => {
+      const uid = btn.dataset.pendRejConfirm;
       const isDon = btn.dataset.pendKind === 'donation';
       const r = Number(btn.dataset.pendRow);
       const desc = btn.dataset.pendDesc;
-      if (!confirm('למחוק את השורה הלא מאושרת "' + desc + '"?')) return;
-      btn.disabled = true; btn.textContent = '...';
+      const reasonEl = document.getElementById('pr-reason-' + uid);
+      const reason = reasonEl ? reasonEl.value.trim() : '';
+      btn.disabled = true; btn.textContent = 'דוחה...';
       try {
-        const res = await callServer(isDon ? 'deletePendingDonationRow' : 'deletePendingIncomeRow', [{
+        const res = await callServer(isDon ? 'rejectPendingDonationRow' : 'rejectPendingIncomeRow', [{
           rowNum: r,
           expectedDescription: desc,
-          expectedOrg: desc
+          expectedOrg: desc,
+          reason: reason,
+          source: 'אפליקציה'
         }]);
         renderAll(res.data);
         showToast(res.message, false);
       } catch (e) {
         showToast(e.message, true);
-        btn.disabled = false; btn.textContent = 'מחק';
+        btn.disabled = false; btn.textContent = 'אשר דחייה ✕';
       }
     });
   });
@@ -1454,6 +1585,21 @@ document.getElementById('recModalClose').addEventListener('click', closeRecModal
 document.getElementById('btnCancelRecEdit').addEventListener('click', closeRecModal);
 document.getElementById('recModal').addEventListener('click', ev => {
   if (ev.target.id === 'recModal') closeRecModal();
+});
+document.getElementById('btnPending').addEventListener('click', () => openPendingModal(true));
+document.getElementById('pendingBanner').addEventListener('click', () => openPendingModal(true));
+document.getElementById('btnClosePendingModal').addEventListener('click', closePendingModal);
+document.getElementById('btnPendingLater').addEventListener('click', closePendingModal);
+document.getElementById('pendingModal').addEventListener('click', ev => {
+  if (ev.target.id === 'pendingModal') closePendingModal();
+});
+document.querySelectorAll('#pendingFilterBar .pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('#pendingFilterBar .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    PENDING_FILTER = p.dataset.pfilter;
+    renderPendingApprovals();
+  });
 });
 document.getElementById('btnEditEndNow').addEventListener('click', () => {
   document.getElementById('editEnd').value = APP_DATA.currentYm;
