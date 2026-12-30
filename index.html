@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="מעשר כספים" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0f2942" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2942'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='32' font-weight='bold' text-anchor='middle' fill='%2334d399'%3E%E2%82%AA%3C/text%3E%3C/svg%3E" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<title>מעשר כספים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #5b6777;
+    --border: #e2ddd3;
+    --navy: #0f2942;
+    --navy-2: #173a5e;
+    --emerald: #0f766e;
+    --emerald-bg: #ecfdf5;
+    --emerald-border: #a7f3d0;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --soft: #eef2f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; max-width: 100%; overflow-x: hidden;
+    font-family: 'Heebo', 'Segoe UI', Arial, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+    direction: rtl;
+  }
+  body {
+    padding: 14px 14px max(56px, env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+
+  /* Header */
+  .hero {
+    background: var(--navy); color: #fff;
+    border-radius: 20px; padding: 18px 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(15, 41, 66, 0.14);
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .brand-title { font-size: 20px; font-weight: 800; line-height: 1.2; }
+  .brand-sub { font-size: 12.5px; color: rgba(255,255,255,0.72); margin-top: 2px; }
+  .hero-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    min-width: 38px; height: 38px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.1); color: #fff;
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0 10px;
+  }
+  .icon-btn:active { background: rgba(255,255,255,0.22); transform: scale(0.97); }
+  .balance-row {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
+    gap: 10px; margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+  }
+  .balance-label { font-size: 12.5px; color: rgba(255,255,255,0.78); font-weight: 600; }
+  .balance-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; direction: ltr; unicode-bidi: embed; }
+  .balance-pill {
+    display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+    background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35);
+  }
+  .balance-pill.owe {
+    background: rgba(251, 191, 36, 0.2); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.35);
+  }
+
+  /* 4 Big Nav Buttons */
+  .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 680px) { .nav-grid { grid-template-columns: repeat(4, 1fr); } }
+  .nav-btn {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 14px 12px; min-height: 76px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; font-family: inherit; color: var(--ink);
+    box-shadow: 0 2px 6px rgba(15, 41, 66, 0.04);
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+  .nav-btn:active { transform: scale(0.98); }
+  .nav-btn .ico { font-size: 20px; line-height: 1; }
+  .nav-btn .lbl { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+  .nav-btn .hint { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .nav-btn.active {
+    background: var(--navy); border-color: var(--navy); color: #fff;
+    box-shadow: 0 5px 14px rgba(15, 41, 66, 0.18);
+  }
+  .nav-btn.active .lbl { color: #fff; }
+  .nav-btn.active .hint { color: rgba(255,255,255,0.75); }
+
+  /* Toast */
+  .toast {
+    display: none; margin-bottom: 12px; padding: 12px 14px;
+    border-radius: 14px; font-size: 13.5px; font-weight: 700;
+    border: 1.5px solid transparent;
+  }
+  .toast.show { display: block; }
+  .toast.ok { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+  .toast.err { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+  /* Cards (No inner vertical stripe bars) */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px 16px; margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.04);
+  }
+  .card-title {
+    font-size: 17px; font-weight: 800; color: var(--navy);
+    margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .card-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+  /* Pending Approvals Panel */
+  .pending-card {
+    background: var(--amber-bg); border: 1.5px solid var(--amber-border);
+    border-radius: 18px; padding: 14px 15px; margin-bottom: 14px;
+  }
+  .pending-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+  }
+  .pending-title { font-size: 14.5px; font-weight: 800; color: var(--amber); }
+  .pending-cnt {
+    background: #fef3c7; border: 1px solid var(--amber-border); color: var(--amber);
+    font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+  }
+  .pending-row {
+    background: #fff; border: 1px solid #f5dca0; border-radius: 14px;
+    padding: 12px 13px; margin-bottom: 9px;
+  }
+  .pending-row:last-child { margin-bottom: 0; }
+  .pending-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .pending-info .p-name { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .pending-info .p-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pending-amt { font-size: 15px; font-weight: 800; color: var(--emerald); direction: ltr; unicode-bidi: embed; }
+  .pending-amt.miss { color: var(--amber); font-size: 12.5px; }
+  .pending-actions {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 10px;
+  }
+  .pending-actions input.inline-amt {
+    width: 118px; min-height: 38px; border-radius: 10px; border: 1.5px solid var(--border);
+    padding: 0 10px; font-family: inherit; font-size: 15px; font-weight: 700; text-align: center;
+  }
+  .pending-edit-box {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed #f5dca0; display: none;
+  }
+  .pending-edit-box.open { display: block; }
+
+  /* Segmented Control */
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--soft); border-radius: 14px; padding: 4px; margin-bottom: 16px;
+  }
+  .seg button {
+    min-height: 42px; border: none; border-radius: 10px;
+    background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .seg button.active {
+    background: #fff; color: var(--navy);
+    box-shadow: 0 1px 4px rgba(15, 41, 66, 0.1);
+  }
+
+  /* Form Fields */
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 44px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: #fff;
+    padding: 0 12px; font-family: inherit; font-size: 15.5px; color: var(--ink);
+  }
+  .field textarea { min-height: 62px; padding: 9px 12px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.08);
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 440px) { .row-2 { grid-template-columns: 1fr; } }
+
+  /* Quick Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    min-height: 34px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: #faf9f6;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+  }
+  .chip:active { background: var(--soft); border-color: var(--navy); }
+
+  /* Checkbox Card */
+  .check-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--blue-bg); border: 1.5px solid var(--blue-border);
+    border-radius: 14px; padding: 12px 14px; cursor: pointer; margin-bottom: 12px;
+  }
+  .check-card input[type="checkbox"] {
+    width: 24px; height: 24px; min-height: 24px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0;
+  }
+  .check-card .cc-title { font-size: 14px; font-weight: 800; color: var(--navy); }
+  .check-card .cc-sub { font-size: 12px; color: var(--muted); }
+
+  /* Preview Box */
+  .preview {
+    background: var(--emerald-bg); border: 1px solid var(--emerald-border);
+    border-radius: 12px; padding: 10px 13px; margin-bottom: 14px;
+    font-size: 13px; font-weight: 700; color: var(--emerald);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .preview.blue { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+
+  /* Buttons */
+  .btn-submit {
+    width: 100%; min-height: 48px; border: none; border-radius: 14px;
+    background: var(--navy); color: #fff; font-family: inherit;
+    font-size: 15.5px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 41, 66, 0.16);
+  }
+  .btn-submit.emerald { background: var(--emerald); box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2); }
+  .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-sm {
+    min-height: 36px; padding: 0 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff; color: var(--navy);
+    font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn-sm.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-sm.emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  .btn-sm.danger { color: var(--red); border-color: var(--red-border); background: var(--red-bg); }
+  .btn-sm:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  /* Filters / Year Multi-select */
+  .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    min-height: 34px; padding: 0 12px; border-radius: 999px;
+    border: 1.5px solid var(--border); background: #faf9f6;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--muted);
+    cursor: pointer; transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .pill.all.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+  /* Recurring Cards */
+  .rec-item {
+    border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 9px; background: #fff;
+    cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .rec-item:hover { border-color: var(--navy); box-shadow: 0 2px 8px rgba(15, 41, 66, 0.06); }
+  .rec-item.income { background: var(--emerald-bg); border-color: var(--emerald-border); }
+  .rec-item.ended { opacity: 0.72; background: #f8f8f6; }
+  .rec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .rec-name { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .rec-amt { font-size: 15.5px; font-weight: 800; color: var(--navy); white-space: nowrap; direction: ltr; unicode-bidi: embed; }
+  .rec-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .tag-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; align-items: center; }
+  .tag {
+    display: inline-flex; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; border: 1px solid var(--border); background: #fff; color: var(--muted);
+  }
+  .tag.active { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+  .tag.s46 { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+  .tag.inc { background: #fff; border-color: var(--emerald-border); color: var(--emerald); }
+  .tag.pend { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+  .rec-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+
+  /* Edit Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 1000; backdrop-filter: blur(2px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: 20px; border: 1px solid var(--border);
+    width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+    padding: 18px 18px 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .modal-close {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+    background: #faf9f6; font-size: 18px; line-height: 1; color: var(--muted); cursor: pointer;
+  }
+
+  /* Dashboard KPIs */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px 14px; }
+  .kpi .k-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 21px; font-weight: 800; color: var(--navy); margin-top: 3px; direction: ltr; unicode-bidi: embed; text-align: right; }
+  .kpi .k-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .kpi.s46 { background: var(--blue-bg); border-color: var(--blue-border); }
+  .kpi.s46 .k-val { color: var(--blue); }
+
+  /* Category Bars */
+  .cat-row { margin-bottom: 10px; }
+  .cat-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .cat-track { height: 9px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .cat-fill { height: 100%; border-radius: 999px; background: var(--navy); }
+
+  /* Recent list */
+  .tx-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px dashed var(--border);
+  }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .tx-meta { font-size: 12px; color: var(--muted); }
+  .tx-amt { font-size: 14.5px; font-weight: 800; white-space: nowrap; direction: ltr; unicode-bidi: embed; }
+  .tx-amt.inc { color: var(--emerald); }
+  .tx-amt.don { color: var(--navy); }
+
+  .view { display: none; }
+  .view.active { display: block; }
+  .loader { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 14.5px; font-weight: 700; }
+  .spinner {
+    width: 30px; height: 30px; border: 3px solid var(--border); border-top-color: var(--navy);
+    border-radius: 50%; margin: 0 auto 10px; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .chart-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .legend { display: flex; gap: 14px; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .empty-state { text-align: center; padding: 18px; color: var(--muted); font-size: 13.5px; }
+
+  /* PIN Lock Screen */
+  .pin-gate {
+    max-width: 390px; margin: 48px auto 0; background: var(--card);
+    border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px;
+    text-align: center; box-shadow: 0 10px 30px rgba(15, 41, 66, 0.08);
+  }
+  .pin-badge {
+    width: 58px; height: 58px; border-radius: 16px; background: var(--navy);
+    color: #34d399; font-size: 28px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;
+  }
+  .pin-title { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+  .pin-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .pin-input {
+    width: 100%; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--border);
+    padding: 0 14px; font-family: inherit; font-size: 22px; font-weight: 800;
+    text-align: center; letter-spacing: 0.25em; direction: ltr; color: var(--navy);
+  }
+  .pin-input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(15,41,66,0.08); }
+  .pin-remember {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 12px 0 16px; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .pin-remember input { width: 18px; height: 18px; accent-color: var(--navy); }
+  .pin-err {
+    margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--red); min-height: 20px;
+  }
+
+  .icon-btn.install {
+    background: rgba(52, 211, 153, 0.22);
+    border-color: rgba(110, 231, 183, 0.45);
+    color: #a7f3d0;
+  }
+  .ios-banner {
+    display: none;
+    background: var(--blue-bg);
+    border: 1.5px solid var(--blue-border);
+    color: var(--navy);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ios-banner.show { display: flex; }
+  .ios-banner button {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px;
+  }
+
+</style>
+</head>
+<body>
+<!-- One-Time Device PIN Gate -->
+<div class="pin-gate" id="pinGate" style="display:none;">
+  <div class="pin-badge">₪</div>
+  <div class="pin-title">כניסה לאתרון מעשר כספים</div>
+  <div class="pin-sub">הזנה חד־פעמית — נשמר אוטומטית במכשיר זה</div>
+  <form id="formPin">
+    <div id="keyInputWrap" style="display:none;margin-bottom:10px;">
+      <input type="password" class="pin-input" id="keyInput" placeholder="מפתח גישה" style="font-size:15px;letter-spacing:0.04em;min-height:46px;" autocomplete="off" />
+    </div>
+    <input type="password" inputmode="numeric" autocomplete="one-time-code" class="pin-input" id="pinInput" placeholder="••••••" maxlength="12" required />
+    <label class="pin-remember">
+      <input type="checkbox" id="pinRemember" checked />
+      <span>שמור במכשיר זה</span>
+    </label>
+    <button type="submit" class="btn-submit" id="btnPinSubmit">כניסה</button>
+    <div class="pin-err" id="pinErr"></div>
+  </form>
+</div>
+
+<div class="wrap" id="appShell" style="display:none;">
+  <!-- Header -->
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="brand-title">מעשר כספים</div>
+        <div class="brand-sub" id="heroSub">טוען נתונים חיים...</div>
+      </div>
+      <div class="hero-actions">
+        <button class="icon-btn install" type="button" id="btnInstall" style="display:none;" title="התקנת אפליקציה">התקנה</button>
+        <button class="icon-btn" type="button" id="btnLock" title="נעילה">נעל</button>
+        <button class="icon-btn" type="button" id="btnRefresh" title="רענון נתונים">רענון</button>
+        <a class="icon-btn" id="sheetLink" href="#" target="_blank" rel="noopener">גיליון</a>
+      </div>
+    </div>
+    <div class="balance-row">
+      <div>
+        <div class="balance-label">יתרת מעשר נוכחית</div>
+        <div class="balance-val" id="heroBalance">—</div>
+      </div>
+      <div class="balance-pill owe" id="heroPill">טוען...</div>
+    </div>
+  </div>
+
+  <!-- iOS Install Hint -->
+  <div class="ios-banner" id="iosBanner">
+    <span>להתקנה באייפון: לחץ על כפתור השיתוף ובחר ״הוסף למסך הבית״</span>
+    <button type="button" id="iosBannerClose" aria-label="סגירה">×</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Navigation (4 big buttons) -->
+  <div class="nav-grid" id="navGrid">
+    <button class="nav-btn active" type="button" data-view="income">
+      <span class="ico">➕</span>
+      <span class="lbl">הכנסה</span>
+      <span class="hint">חד־פעמית או קבועה</span>
+    </button>
+    <button class="nav-btn" type="button" data-view="donation">
+      <span class="ico">❤️</span>
+      <span class="lbl">תרומה / מעשר</span>
+      <span class="hint">חד־פעמית או הו״ק</span>
+    </button>
+    <button class="nav-btn" type="button" data-view="recurring">
+      <span class="ico">🔁</span>
+      <span class="lbl">תנועות קבע</span>
+      <span class="hint">לחיצה לעריכה מלאה</span>
+    </button>
+    <button class="nav-btn" type="button" data-view="dashboard">
+      <span class="ico">📊</span>
+      <span class="lbl">דשבורד</span>
+      <span class="hint">שנים, גרף וסעיף 46</span>
+    </button>
+  </div>
+
+  <!-- Initial Loader -->
+  <div class="card loader" id="initialLoader">
+    <div class="spinner"></div>
+    טוען את הגיליון שלך...
+  </div>
+
+  <!-- Pending Approvals Queue (shown when any unapproved or blank-amount income exists) -->
+  <div class="pending-card" id="pendingCard" style="display:none;">
+    <div class="pending-header">
+      <div class="pending-title">⏳ ממתינים לאישור</div>
+      <span class="pending-cnt" id="pendingCount">0</span>
+    </div>
+    <div id="pendingList"></div>
+  </div>
+
+  <!-- VIEW 1: INCOME -->
+  <section class="view active" id="view-income">
+    <div class="card">
+      <div class="card-title">הזנת הכנסה</div>
+      <div class="card-sub">הזנה ידנית נשמרת כמאושרת בלי לדרוס נוסחאות</div>
+      <div class="seg" id="incModeSeg">
+        <button type="button" class="active" data-mode="once">הכנסה חד־פעמית</button>
+        <button type="button" data-mode="recurring">הכנסת קבע</button>
+      </div>
+
+      <form id="formIncomeOnce">
+        <div class="row-2">
+          <div class="field">
+            <label for="incDate">תאריך</label>
+            <input type="date" id="incDate" required />
+          </div>
+          <div class="field">
+            <label for="incCategory">קטגוריה</label>
+            <select id="incCategory" required></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="incDesc">תיאור</label>
+          <input type="text" id="incDesc" placeholder="למשל: משכורת / מילואים / הורים" required />
+          <div class="chips">
+            <button type="button" class="chip" data-fill-inc="משכורת|משכורת">משכורת</button>
+            <button type="button" class="chip" data-fill-inc="מילואים|מילואים">מילואים</button>
+            <button type="button" class="chip" data-fill-inc="קצבת ילדים|קצבת ילדים">קצבת ילדים</button>
+            <button type="button" class="chip" data-fill-inc="מתנות והורים|הורים">הורים</button>
+            <button type="button" class="chip" data-fill-inc="דיבידנד ושוק ההון|דיבידנד">דיבידנד</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="incAmount">סכום שהתקבל (₪)</label>
+            <input type="number" id="incAmount" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required />
+          </div>
+          <div class="field">
+            <label for="incExempt">סכום פטור / החזר (רשות)</label>
+            <input type="number" id="incExempt" inputmode="decimal" step="0.01" min="0" placeholder="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="incNotes">הערות (רשות)</label>
+          <input type="text" id="incNotes" placeholder="פירוט או מקור" />
+        </div>
+        <div class="preview" id="incPreview" style="display:none;"></div>
+        <button type="submit" class="btn-submit emerald" id="btnSubmitInc">שמירה ואישור הכנסה</button>
+      </form>
+
+      <form id="formIncomeRec" style="display:none;">
+        <div class="row-2">
+          <div class="field">
+            <label for="incRecName">שם ההכנסה</label>
+            <input type="text" id="incRecName" placeholder="למשל: משכורת ליאורה" required />
+          </div>
+          <div class="field">
+            <label for="incRecCat">קטגוריית הכנסה</label>
+            <select id="incRecCat" required></select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="incRecAmount">סכום קבוע (השאר ריק למשתנה)</label>
+            <input type="number" id="incRecAmount" inputmode="decimal" step="0.01" min="0.01" placeholder="ריק = למילוי בכל חודש" />
+          </div>
+          <div class="field">
+            <label for="incRecStart">חודש התחלה</label>
+            <input type="month" id="incRecStart" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="incRecEnd">חודש סיום (רשות)</label>
+          <input type="month" id="incRecEnd" />
+        </div>
+        <div class="field">
+          <label for="incRecNotes">הערות (רשות)</label>
+          <input type="text" id="incRecNotes" placeholder="למשל: נכנס ב־10 לחודש" />
+        </div>
+        <button type="submit" class="btn-submit emerald" id="btnSubmitIncRec">הוספת הכנסת קבע</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VIEW 2: DONATION -->
+  <section class="view" id="view-donation">
+    <div class="card">
+      <div class="card-title">הזנת תרומה / הוראת קבע</div>
+      <div class="card-sub">מתעדכן מיד ביתרת המעשר ובחישוב זיכוי סעיף 46</div>
+      <div class="seg" id="donModeSeg">
+        <button type="button" class="active" data-mode="once">תרומה חד־פעמית</button>
+        <button type="button" data-mode="recurring">הוראת קבע</button>
+      </div>
+
+      <form id="formDonOnce">
+        <div class="row-2">
+          <div class="field">
+            <label for="donDate">תאריך</label>
+            <input type="date" id="donDate" required />
+          </div>
+          <div class="field">
+            <label for="donType">סוג תרומה</label>
+            <select id="donType" required></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="donOrg">עמותה / מוטב</label>
+          <input type="text" id="donOrg" list="orgsList" placeholder="התחל להקליד או בחר מהרשימה" required />
+          <datalist id="orgsList"></datalist>
+        </div>
+        <div class="field">
+          <label for="donAmount">סכום (₪)</label>
+          <input type="number" id="donAmount" inputmode="decimal" step="0.01" placeholder="0" required />
+        </div>
+        <label class="check-card" for="donSec46">
+          <div>
+            <div class="cc-title">מוכר לסעיף 46?</div>
+            <div class="cc-sub">מחושב אוטומטית בהערכת החזר המס (35%)</div>
+          </div>
+          <input type="checkbox" id="donSec46" />
+        </label>
+        <div class="preview blue" id="donPreview" style="display:none;"></div>
+        <div class="field">
+          <label for="donNotes">הערות (רשות)</label>
+          <input type="text" id="donNotes" placeholder="מס׳ קבלה או פרט נוסף" />
+        </div>
+        <button type="submit" class="btn-submit" id="btnSubmitDon">שמירת תרומה</button>
+      </form>
+
+      <form id="formDonRec" style="display:none;">
+        <div class="field">
+          <label for="donRecOrg">שם עמותה / מוטב</label>
+          <input type="text" id="donRecOrg" list="orgsList" placeholder="למשל: הו״ק איתמר" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="donRecAmount">סכום חודשי (₪)</label>
+            <input type="number" id="donRecAmount" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required />
+          </div>
+          <div class="field">
+            <label for="donRecStart">חודש התחלה</label>
+            <input type="month" id="donRecStart" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="donRecEnd">חודש סיום (השאר ריק לפעילה)</label>
+          <input type="month" id="donRecEnd" />
+        </div>
+        <label class="check-card" for="donRecSec46">
+          <div>
+            <div class="cc-title">מוכר לסעיף 46?</div>
+            <div class="cc-sub">ייכלל בהערכת החזר המס החודשית</div>
+          </div>
+          <input type="checkbox" id="donRecSec46" />
+        </label>
+        <div class="field">
+          <label for="donRecNotes">הערות (רשות)</label>
+          <input type="text" id="donRecNotes" placeholder="פירוט או אמצעי תשלום" />
+        </div>
+        <button type="submit" class="btn-submit" id="btnSubmitDonRec">הוספת הוראת קבע</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VIEW 3: RECURRING MANAGEMENT -->
+  <section class="view" id="view-recurring">
+    <div class="card">
+      <div class="card-title">
+        <span>ניהול תנועות קבע</span>
+        <span class="tag active" id="recActiveBadge">טוען...</span>
+      </div>
+      <div class="card-sub">לחץ על כל שורה כדי לפתוח ולערוך את כל השדות</div>
+      <div class="filter-bar" id="recFilters" style="margin-bottom:12px;">
+        <button type="button" class="pill active" data-filter="active">פעילות בלבד</button>
+        <button type="button" class="pill" data-filter="donation">תרומות (הו״ק)</button>
+        <button type="button" class="pill" data-filter="income">הכנסות קבע</button>
+        <button type="button" class="pill" data-filter="all">הכל (כולל עבר)</button>
+      </div>
+      <div id="recList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: DASHBOARD -->
+  <section class="view" id="view-dashboard">
+    <div class="card" style="padding:14px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <span style="font-size:14px;font-weight:800;color:var(--navy);">סינון שנים</span>
+        <span id="dashYearsSummary" style="font-size:12px;color:var(--muted);font-weight:700;"></span>
+      </div>
+      <div class="filter-bar" id="yearPills"></div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card">
+      <div class="card-title" id="chartTitle">נדרש למעשר מול תרומות בפועל</div>
+      <div class="legend">
+        <span><i class="dot" style="background:#0f2942;"></i> נדרש</span>
+        <span><i class="dot" style="background:#0f766e;"></i> תרומות בפועל</span>
+      </div>
+      <div class="chart-wrap" id="chartWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">פילוח הכנסות לפי קטגוריה</div>
+      <div class="card-sub" id="catSub">בשנה הנבחרת</div>
+      <div id="catList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">תנועות אחרונות</div>
+      <div id="recentList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- FULL EDIT MODAL FOR RECURRING ITEMS -->
+<div class="modal-backdrop" id="recModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">עריכת תנועת קבע</div>
+      <button type="button" class="modal-close" id="recModalClose">×</button>
+    </div>
+    <form id="formRecEdit">
+      <input type="hidden" id="editRowNum" />
+      <input type="hidden" id="editExpectedName" />
+      <div class="field">
+        <label for="editName">שם עמותה / מקור</label>
+        <input type="text" id="editName" required />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="editClass">סיווג</label>
+          <select id="editClass">
+            <option value="תרומה">תרומה</option>
+            <option value="הכנסת קבע">הכנסת קבע</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editAmount">סכום חודשי (₪)</label>
+          <input type="number" id="editAmount" inputmode="decimal" step="0.01" min="0.01" placeholder="ריק למשתנה" />
+        </div>
+      </div>
+      <div class="field" id="editIncCatWrap" style="display:none;">
+        <label for="editIncCat">קטגוריית הכנסה</label>
+        <select id="editIncCat"></select>
+      </div>
+      <label class="check-card" id="editSec46Wrap" for="editSec46">
+        <div>
+          <div class="cc-title">מוכר לסעיף 46?</div>
+          <div class="cc-sub">ייכלל בהערכת החזר המס החודשית</div>
+        </div>
+        <input type="checkbox" id="editSec46" />
+      </label>
+      <div class="row-2">
+        <div class="field">
+          <label for="editStart">חודש התחלה</label>
+          <input type="month" id="editStart" required />
+        </div>
+        <div class="field">
+          <label for="editEnd">חודש סיום (ריק = פעילה)</label>
+          <input type="month" id="editEnd" />
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin:-4px 0 12px;flex-wrap:wrap;">
+        <button type="button" class="btn-sm" id="btnEditEndNow">סיים החודש</button>
+        <button type="button" class="btn-sm" id="btnEditClearEnd">נקה סיום (הפעל מחדש)</button>
+      </div>
+      <div class="field">
+        <label for="editNotes">הערות</label>
+        <textarea id="editNotes" placeholder="פירוט או הערות"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn-submit" id="btnSaveRecEdit">שמירת שינויים</button>
+        <button type="button" class="btn-sm" id="btnCancelRecEdit" style="min-height:48px;padding:0 16px;">ביטול</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzr88DbNSQMVPvXtpBOY41uiVxJHp14Cwn_fpF3ZHeR57Mufd0YUEwJ72NMja3z9PoFkw/exec';
+const KEY_STORAGE_KEY = 'maaser_access_key_v1';
+const PIN_STORAGE_KEY = 'maaser_device_pin_v1';
+const IOS_HINT_KEY = 'maaser_ios_hint_dismissed_v1';
+
+let ACTIVE_KEY = '';
+let ACTIVE_PIN = '';
+let SHEET_URL = '';
+let deferredInstallPrompt = null;
+let APP_DATA = null;
+let CURRENT_VIEW = 'income';
+let REC_FILTER = 'active';
+let SELECTED_YEARS = [];
+const HEB_MONTHS = ['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב','דצמ'];
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmtMoney(n, decimals) {
+  const num = Number(n) || 0;
+  const d = decimals != null ? decimals : 0;
+  const abs = Math.abs(num).toLocaleString('he-IL', { minimumFractionDigits: d, maximumFractionDigits: d });
+  return (num < 0 ? '-₪' : '₪') + abs;
+}
+
+function showToast(msg, isErr) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + (isErr ? 'err' : 'ok');
+  if (!isErr) {
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { el.classList.remove('show'); }, 4500);
+  }
+}
+
+async function callServer(fnName, payloadArgs) {
+  const bodyObj = {
+    action: fnName,
+    key: ACTIVE_KEY,
+    pin: ACTIVE_PIN,
+    payload: (payloadArgs && payloadArgs[0]) || {}
+  };
+  let resp;
+  try {
+    resp = await fetch(GAS_API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(bodyObj)
+    });
+  } catch (e) {
+    throw new Error('תקלת רשת בתקשורת מול הגיליון');
+  }
+  let res;
+  try {
+    res = await resp.json();
+  } catch (e) {
+    throw new Error('התקבלה תשובה לא תקינה מהשרת');
+  }
+  if (res && res.ok === false) {
+    const msg = String(res.error || 'שגיאה בפעולה');
+    if (msg.indexOf('unauthorized') >= 0) {
+      ACTIVE_KEY = '';
+      ACTIVE_PIN = '';
+      try {
+        localStorage.removeItem(KEY_STORAGE_KEY);
+        localStorage.removeItem(PIN_STORAGE_KEY);
+      } catch (e) {}
+      showPinGate('מפתח הגישה שגוי או חסר — יש לפתוח מהקישור האישי.');
+    } else if (msg.indexOf('PIN_REQUIRED') >= 0 || msg.indexOf('PIN_INVALID') >= 0) {
+      ACTIVE_PIN = '';
+      try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {}
+      showPinGate(msg.indexOf('PIN_INVALID') >= 0 ? 'קוד שגוי — נסה שוב.' : '');
+    }
+    throw new Error(msg);
+  }
+  return res;
+}
+
+function showPinGate(errMsg) {
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('pinGate').style.display = 'block';
+  document.getElementById('pinErr').textContent = errMsg || '';
+  document.getElementById('pinInput').value = '';
+  const kw = document.getElementById('keyInputWrap');
+  if (kw) kw.style.display = ACTIVE_KEY ? 'none' : 'block';
+  setTimeout(() => {
+    try {
+      const target = ACTIVE_KEY ? document.getElementById('pinInput') : document.getElementById('keyInput');
+      if (target) target.focus();
+    } catch (e) {}
+  }, 60);
+}
+
+function showAppShell() {
+  document.getElementById('pinGate').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+}
+
+function switchView(name) {
+  CURRENT_VIEW = name;
+  document.querySelectorAll('#navGrid .nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === name);
+  });
+  document.querySelectorAll('.view').forEach(v => {
+    v.classList.toggle('active', v.id === 'view-' + name);
+  });
+  if (name === 'dashboard' && APP_DATA) renderDashboard();
+  if (name === 'recurring' && APP_DATA) renderRecurring();
+}
+
+function renderAll(data) {
+  APP_DATA = data;
+  document.getElementById('initialLoader').style.display = 'none';
+  if (data.sheetUrl) SHEET_URL = data.sheetUrl;
+  document.getElementById('sheetLink').href = SHEET_URL || '#';
+
+  const bal = Number(data.balance) || 0;
+  document.getElementById('heroBalance').textContent = fmtMoney(bal, 2);
+  const pill = document.getElementById('heroPill');
+  if (bal > 0) {
+    pill.textContent = 'נותר להפריש';
+    pill.className = 'balance-pill owe';
+  } else {
+    pill.textContent = 'יתרת זכות';
+    pill.className = 'balance-pill';
+  }
+  const pendN = (data.pendingApprovals || []).length;
+  document.getElementById('heroSub').textContent =
+    data.activeDonationsCount + ' הו״ק תרומה (' + fmtMoney(data.activeDonationsSum) + '/חודש)' +
+    (pendN > 0 ? (' · ' + pendN + ' לאישור') : ' · עודכן הרגע');
+
+  fillSelect('incCategory', data.categories);
+  fillSelect('incRecCat', data.categories);
+  fillSelect('editIncCat', data.categories);
+  fillSelect('donType', data.donationTypes);
+
+  const dl = document.getElementById('orgsList');
+  dl.innerHTML = (data.knownOrgs || []).map(o => '<option value="' + esc(o) + '"></option>').join('');
+
+  if (!document.getElementById('incDate').value) document.getElementById('incDate').value = data.todayIso;
+  if (!document.getElementById('donDate').value) document.getElementById('donDate').value = data.todayIso;
+  if (!document.getElementById('incRecStart').value) document.getElementById('incRecStart').value = data.currentYm;
+  if (!document.getElementById('donRecStart').value) document.getElementById('donRecStart').value = data.currentYm;
+
+  // Initialize selected years once (default latest year)
+  const avail = data.years || [];
+  SELECTED_YEARS = SELECTED_YEARS.filter(y => avail.indexOf(y) >= 0);
+  if (!SELECTED_YEARS.length && avail.length) {
+    SELECTED_YEARS = [avail[0]];
+  }
+
+  renderPendingApprovals();
+  renderRecurring();
+  renderDashboard();
+  updateIncomePreview();
+  updateDonationPreview();
+}
+
+function fillSelect(id, items) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const prev = el.value;
+  el.innerHTML = (items || []).map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+  if (prev && items.indexOf(prev) >= 0) el.value = prev;
+}
+
+function renderPendingApprovals() {
+  const list = (APP_DATA && APP_DATA.pendingApprovals) || [];
+  const card = document.getElementById('pendingCard');
+  const wrap = document.getElementById('pendingList');
+  document.getElementById('pendingCount').textContent = String(list.length);
+  if (!list.length) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const catOpts = (APP_DATA.categories || []);
+
+  wrap.innerHTML = list.map(it => {
+    const r = it.rowNum;
+    const catHtml = catOpts.map(c =>
+      '<option value="' + esc(c) + '"' + (c === it.category ? ' selected' : '') + '>' + esc(c) + '</option>'
+    ).join('');
+    return (
+      '<div class="pending-row">' +
+        '<div class="pending-top">' +
+          '<div class="pending-info">' +
+            '<div class="p-name">' + esc(it.description) + '</div>' +
+            '<div class="p-meta">' + esc(it.dateDisplay || it.ym) + ' · ' + esc(it.category) + (it.notes ? ' · ' + esc(it.notes) : '') + '</div>' +
+          '</div>' +
+          '<div class="pending-amt ' + (it.missingAmount ? 'miss' : '') + '">' +
+            (it.missingAmount ? 'ממתין לסכום' : fmtMoney(it.amount, it.amount % 1 ? 2 : 0)) +
+          '</div>' +
+        '</div>' +
+        '<div class="pending-actions">' +
+          (it.missingAmount
+            ? '<input type="number" inputmode="decimal" step="0.01" min="0.01" class="inline-amt" placeholder="סכום ₪" id="pend-amt-' + r + '" />' +
+              '<button type="button" class="btn-sm emerald" data-pend-quick="' + r + '" data-pend-desc="' + esc(it.description) + '">שמור ואשר ✓</button>'
+            : '<button type="button" class="btn-sm emerald" data-pend-quick="' + r + '" data-pend-desc="' + esc(it.description) + '" data-pend-fixed="' + it.amount + '">אשר ✓</button>'
+          ) +
+          '<button type="button" class="btn-sm" data-pend-toggle="' + r + '">עריכה</button>' +
+          '<button type="button" class="btn-sm danger" data-pend-del="' + r + '" data-pend-desc="' + esc(it.description) + '">מחק</button>' +
+        '</div>' +
+        '<div class="pending-edit-box" id="pend-edit-' + r + '">' +
+          '<div class="row-2">' +
+            '<div class="field"><label>תאריך</label><input type="date" id="pe-date-' + r + '" value="' + esc(it.dateIso) + '" /></div>' +
+            '<div class="field"><label>קטגוריה</label><select id="pe-cat-' + r + '">' + catHtml + '</select></div>' +
+          '</div>' +
+          '<div class="field"><label>תיאור</label><input type="text" id="pe-desc-' + r + '" value="' + esc(it.description) + '" /></div>' +
+          '<div class="row-2">' +
+            '<div class="field"><label>סכום שהתקבל (₪)</label><input type="number" inputmode="decimal" step="0.01" min="0.01" id="pe-amt-' + r + '" value="' + (it.amount != null ? it.amount : '') + '" /></div>' +
+            '<div class="field"><label>פטור / החזר</label><input type="number" inputmode="decimal" step="0.01" min="0" id="pe-ex-' + r + '" value="' + (it.exempt || '') + '" /></div>' +
+          '</div>' +
+          '<div class="field"><label>הערות</label><input type="text" id="pe-notes-' + r + '" value="' + esc(it.notes || '') + '" /></div>' +
+          '<button type="button" class="btn-sm emerald" style="width:100%;min-height:42px;" data-pend-save-edit="' + r + '" data-pend-desc="' + esc(it.description) + '">שמור פרטים ואשר ✓</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+
+  wrap.querySelectorAll('[data-pend-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('pend-edit-' + btn.dataset.pendToggle).classList.toggle('open');
+    });
+  });
+
+  wrap.querySelectorAll('[data-pend-quick]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const r = Number(btn.dataset.pendQuick);
+      const desc = btn.dataset.pendDesc;
+      const amt = btn.dataset.pendFixed !== undefined
+        ? btn.dataset.pendFixed
+        : (document.getElementById('pend-amt-' + r) || {}).value;
+      if (!amt || Number(amt) <= 0) {
+        showToast('נא להזין סכום גדול מאפס לפני אישור.', true);
+        return;
+      }
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        const res = await callServer('approveIncomeRow', [{
+          rowNum: r,
+          expectedDescription: desc,
+          amount: amt
+        }]);
+        renderAll(res.data);
+        showToast(res.message, false);
+      } catch (e) {
+        showToast(e.message, true);
+        btn.disabled = false; btn.textContent = 'אשר ✓';
+      }
+    });
+  });
+
+  wrap.querySelectorAll('[data-pend-save-edit]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const r = Number(btn.dataset.pendSaveEdit);
+      btn.disabled = true; btn.textContent = 'שומר...';
+      try {
+        const res = await callServer('approveIncomeRow', [{
+          rowNum: r,
+          expectedDescription: btn.dataset.pendDesc,
+          date: document.getElementById('pe-date-' + r).value,
+          category: document.getElementById('pe-cat-' + r).value,
+          description: document.getElementById('pe-desc-' + r).value,
+          amount: document.getElementById('pe-amt-' + r).value,
+          exempt: document.getElementById('pe-ex-' + r).value,
+          notes: document.getElementById('pe-notes-' + r).value
+        }]);
+        renderAll(res.data);
+        showToast(res.message, false);
+      } catch (e) {
+        showToast(e.message, true);
+        btn.disabled = false; btn.textContent = 'שמור פרטים ואשר ✓';
+      }
+    });
+  });
+
+  wrap.querySelectorAll('[data-pend-del]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const r = Number(btn.dataset.pendDel);
+      const desc = btn.dataset.pendDesc;
+      if (!confirm('למחוק את השורה הלא מאושרת "' + desc + '"?')) return;
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        const res = await callServer('deletePendingIncomeRow', [{
+          rowNum: r,
+          expectedDescription: desc
+        }]);
+        renderAll(res.data);
+        showToast(res.message, false);
+      } catch (e) {
+        showToast(e.message, true);
+        btn.disabled = false; btn.textContent = 'מחק';
+      }
+    });
+  });
+}
+
+function renderRecurring() {
+  if (!APP_DATA) return;
+  const items = APP_DATA.recurringItems || [];
+  const activeCount = items.filter(x => x.status === 'פעילה').length;
+  document.getElementById('recActiveBadge').textContent = activeCount + ' פעילות';
+
+  const filtered = items.filter(it => {
+    if (REC_FILTER === 'active') return it.status === 'פעילה';
+    if (REC_FILTER === 'donation') return it.classification === 'תרומה';
+    if (REC_FILTER === 'income') return it.classification === 'הכנסת קבע';
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'פעילה' ? -1 : 1;
+    if (a.classification !== b.classification) return a.classification === 'הכנסת קבע' ? -1 : 1;
+    return (b.startYm || '').localeCompare(a.startYm || '');
+  });
+
+  const wrap = document.getElementById('recList');
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="empty-state">אין תנועות להצגה במסנן זה.</div>';
+    return;
+  }
+
+  wrap.innerHTML = filtered.map(it => {
+    const isInc = it.classification === 'הכנסת קבע';
+    const isEnded = it.status !== 'פעילה';
+    const amtTxt = it.amount != null ? fmtMoney(it.amount, it.amount % 1 ? 2 : 0) : 'משתנה';
+    const rangeTxt = (it.startYm || '—') + ' עד ' + (it.endYm || 'פתוח');
+    return (
+      '<div class="rec-item ' + (isInc ? 'income ' : '') + (isEnded ? 'ended' : '') + '" data-open-rec="' + it.rowNum + '">' +
+        '<div class="rec-head">' +
+          '<div>' +
+            '<div class="rec-name">' + esc(it.name) + '</div>' +
+            '<div class="rec-meta">' + esc(rangeTxt) + (it.notes ? ' · ' + esc(it.notes) : '') + '</div>' +
+          '</div>' +
+          '<div class="rec-amt">' + esc(amtTxt) + '</div>' +
+        '</div>' +
+        '<div class="tag-row">' +
+          '<span class="tag ' + (isEnded ? '' : 'active') + '">' + esc(it.status) + '</span>' +
+          '<span class="tag ' + (isInc ? 'inc' : '') + '">' + esc(isInc ? ('הכנסת קבע' + (it.incomeCategory ? ' · ' + it.incomeCategory : '')) : 'תרומה') + '</span>' +
+          (!isInc && it.sec46 ? '<span class="tag s46">סעיף 46</span>' : '') +
+        '</div>' +
+        '<div class="rec-actions">' +
+          '<button type="button" class="btn-sm primary" data-edit-rec="' + it.rowNum + '">עריכה מלאה</button>' +
+          (!isEnded ? '<button type="button" class="btn-sm danger" data-end-rec="' + it.rowNum + '" data-end-name="' + esc(it.name) + '">סיים החודש</button>' : '') +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+
+  wrap.querySelectorAll('[data-open-rec]').forEach(card => {
+    card.addEventListener('click', ev => {
+      if (ev.target.closest('[data-end-rec]')) return;
+      openRecModal(Number(card.dataset.openRec));
+    });
+  });
+
+  wrap.querySelectorAll('[data-end-rec]').forEach(btn => {
+    btn.addEventListener('click', async ev => {
+      ev.stopPropagation();
+      const name = btn.dataset.endName;
+      if (!confirm('לסמן את "' + name + '" כמסתיימת החודש (' + APP_DATA.currentYm + ')?')) return;
+      try {
+        const res = await callServer('updateRecurringItem', [{
+          rowNum: Number(btn.dataset.endRec),
+          expectedName: name,
+          action: 'end',
+          endYm: APP_DATA.currentYm
+        }]);
+        renderAll(res.data);
+        showToast(res.message, false);
+      } catch (e) { showToast(e.message, true); }
+    });
+  });
+}
+
+function syncEditClassUI() {
+  const isInc = document.getElementById('editClass').value === 'הכנסת קבע';
+  document.getElementById('editIncCatWrap').style.display = isInc ? 'block' : 'none';
+  document.getElementById('editSec46Wrap').style.display = isInc ? 'none' : 'flex';
+  document.getElementById('editAmount').placeholder = isInc ? 'ריק למשתנה' : 'חובה לתרומה';
+}
+
+function openRecModal(rowNum) {
+  const it = (APP_DATA.recurringItems || []).find(x => x.rowNum === rowNum);
+  if (!it) return;
+  document.getElementById('editRowNum').value = String(it.rowNum);
+  document.getElementById('editExpectedName').value = it.name;
+  document.getElementById('editName').value = it.name;
+  document.getElementById('editClass').value = it.classification;
+  document.getElementById('editAmount').value = it.amount != null ? it.amount : '';
+  document.getElementById('editStart').value = it.startYm || APP_DATA.currentYm;
+  document.getElementById('editEnd').value = it.endYm || '';
+  document.getElementById('editNotes').value = it.notes || '';
+  document.getElementById('editSec46').checked = Boolean(it.sec46);
+  if (it.incomeCategory && (APP_DATA.categories || []).indexOf(it.incomeCategory) >= 0) {
+    document.getElementById('editIncCat').value = it.incomeCategory;
+  }
+  syncEditClassUI();
+  document.getElementById('recModal').classList.add('open');
+}
+
+function closeRecModal() {
+  document.getElementById('recModal').classList.remove('open');
+}
+
+function renderYearPills() {
+  const avail = (APP_DATA && APP_DATA.years) || [];
+  const wrap = document.getElementById('yearPills');
+  const allSelected = avail.length > 0 && SELECTED_YEARS.length === avail.length;
+
+  let html = '<button type="button" class="pill all' + (allSelected ? ' active' : '') + '" data-year-all="1">הכל</button>';
+  html += avail.map(y =>
+    '<button type="button" class="pill' + (SELECTED_YEARS.indexOf(y) >= 0 ? ' active' : '') + '" data-year="' + esc(y) + '">' + esc(y) + '</button>'
+  ).join('');
+  wrap.innerHTML = html;
+
+  const summaryEl = document.getElementById('dashYearsSummary');
+  if (allSelected) {
+    summaryEl.textContent = 'כל השנים (' + avail[avail.length - 1] + '–' + avail[0] + ')';
+  } else if (SELECTED_YEARS.length === 1) {
+    summaryEl.textContent = 'שנה אחת: ' + SELECTED_YEARS[0];
+  } else {
+    summaryEl.textContent = SELECTED_YEARS.slice().sort().join(', ');
+  }
+
+  wrap.querySelector('[data-year-all]').addEventListener('click', () => {
+    if (allSelected) {
+      SELECTED_YEARS = avail.length ? [avail[0]] : [];
+    } else {
+      SELECTED_YEARS = avail.slice();
+    }
+    renderDashboard();
+  });
+
+  wrap.querySelectorAll('[data-year]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const y = btn.dataset.year;
+      const idx = SELECTED_YEARS.indexOf(y);
+      if (idx >= 0) {
+        if (SELECTED_YEARS.length === 1) return; // keep at least 1 selected
+        SELECTED_YEARS.splice(idx, 1);
+      } else {
+        SELECTED_YEARS.push(y);
+      }
+      renderDashboard();
+    });
+  });
+}
+
+function renderDashboard() {
+  if (!APP_DATA) return;
+  const avail = APP_DATA.years || [];
+  if (!SELECTED_YEARS.length && avail.length) SELECTED_YEARS = [avail[0]];
+  renderYearPills();
+
+  const sortedSel = SELECTED_YEARS.slice().sort();
+  const isAll = avail.length > 0 && sortedSel.length === avail.length;
+  const label = isAll
+    ? ('הכל (' + sortedSel[0] + '–' + sortedSel[sortedSel.length - 1] + ')')
+    : (sortedSel.length === 1 ? sortedSel[0] : (sortedSel.length + ' שנים'));
+
+  // Aggregate accurately per year (sec46Min threshold applied per year!)
+  let sumRequired = 0, sumDonations = 0, sumSec46 = 0, sumTaxRefund = 0;
+  const annualSeries = [];
+  sortedSel.forEach(y => {
+    const yd = (APP_DATA.monthlyByYear && APP_DATA.monthlyByYear[y]) || { months: [], totals: { income:0, required:0, totalDonations:0, sec46:0, taxRefund:0 } };
+    const t = yd.totals;
+    sumRequired += t.required || 0;
+    sumDonations += t.totalDonations || 0;
+    sumSec46 += t.sec46 || 0;
+    sumTaxRefund += t.taxRefund || 0;
+    annualSeries.push({ label: y, required: t.required || 0, totalDonations: t.totalDonations || 0 });
+  });
+
+  document.getElementById('kpiGrid').innerHTML =
+    '<div class="kpi"><div class="k-lbl">יתרת מעשר נוכחית</div><div class="k-val">' + fmtMoney(APP_DATA.balance, 0) + '</div><div class="k-sub">' + (APP_DATA.balance > 0 ? 'נותר להפריש' : 'יתרת זכות') + '</div></div>' +
+    '<div class="kpi"><div class="k-lbl">הו״ק פעילות / חודש</div><div class="k-val">' + fmtMoney(APP_DATA.activeDonationsSum, 0) + '</div><div class="k-sub">' + APP_DATA.activeDonationsCount + ' תרומות · ' + APP_DATA.activeRecurringIncomesCount + ' הכנסות קבע</div></div>' +
+    '<div class="kpi"><div class="k-lbl">תרומות מול נדרש (' + esc(label) + ')</div><div class="k-val">' + fmtMoney(sumDonations, 0) + '</div><div class="k-sub">מתוך ' + fmtMoney(sumRequired, 0) + ' נדרש</div></div>' +
+    '<div class="kpi s46"><div class="k-lbl">החזר מס מרבי (' + esc(label) + ')</div><div class="k-val">' + fmtMoney(sumTaxRefund, 0) + '</div><div class="k-sub">על ' + fmtMoney(sumSec46, 0) + ' בסעיף 46</div></div>';
+
+  if (sortedSel.length === 1) {
+    const y0 = sortedSel[0];
+    const months = ((APP_DATA.monthlyByYear && APP_DATA.monthlyByYear[y0]) || {}).months || [];
+    document.getElementById('chartTitle').textContent = 'נדרש למעשר מול תרומות — ' + y0 + ' (חודשי)';
+    renderDualBarChart(
+      Array.from({ length: 12 }, (_, idx) => {
+        const m = months.find(x => x.monthNum === idx + 1);
+        return { label: HEB_MONTHS[idx], required: m ? m.required : 0, totalDonations: m ? m.totalDonations : 0 };
+      })
+    );
+  } else {
+    document.getElementById('chartTitle').textContent = 'נדרש למעשר מול תרומות — השוואה שנתית';
+    renderDualBarChart(annualSeries);
+  }
+
+  renderCategories(sortedSel, label);
+  renderRecent();
+}
+
+function renderDualBarChart(items) {
+  const wrap = document.getElementById('chartWrap');
+  if (!items || !items.length) {
+    wrap.innerHTML = '<div class="empty-state">אין נתונים להצגה.</div>';
+    return;
+  }
+  let maxVal = 100;
+  items.forEach(m => { maxVal = Math.max(maxVal, m.required || 0, m.totalDonations || 0); });
+  const W = Math.max(520, items.length * 52 + 24);
+  const H = 175, padL = 12, padR = 12, padT = 16, padB = 28;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+  const slotW = chartW / items.length;
+  const barW = Math.min(20, Math.max(8, slotW * 0.34));
+
+  let bars = '';
+  items.forEach((m, i) => {
+    const xCenter = W - padR - (i + 0.5) * slotW;
+    const hReq = Math.max(0, ((m.required || 0) / maxVal) * chartH);
+    const hDon = Math.max(0, ((m.totalDonations || 0) / maxVal) * chartH);
+    bars += '<rect x="' + (xCenter + 1).toFixed(1) + '" y="' + (padT + chartH - hReq).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hReq.toFixed(1) + '" rx="3" fill="#0f2942"><title>' + esc(m.label) + ' נדרש: ' + fmtMoney(m.required) + '</title></rect>';
+    bars += '<rect x="' + (xCenter - barW - 1).toFixed(1) + '" y="' + (padT + chartH - hDon).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hDon.toFixed(1) + '" rx="3" fill="#0f766e"><title>' + esc(m.label) + ' תרומות: ' + fmtMoney(m.totalDonations) + '</title></rect>';
+    bars += '<text x="' + xCenter.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" font-family="Heebo,Arial" fill="#5b6777" font-weight="600">' + esc(m.label) + '</text>';
+  });
+  const baseLine = '<line x1="' + padL + '" y1="' + (padT + chartH) + '" x2="' + (W - padR) + '" y2="' + (padT + chartH) + '" stroke="#e2ddd3" stroke-width="1"/>';
+  wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;min-width:' + Math.min(480, W) + 'px;height:auto;display:block;">' + baseLine + bars + '</svg>';
+}
+
+function renderCategories(selectedYears, label) {
+  document.getElementById('catSub').textContent = 'סיכום עבור: ' + label;
+  const agg = {};
+  selectedYears.forEach(y => {
+    const map = (APP_DATA.categoryBreakdownByYear && APP_DATA.categoryBreakdownByYear[y]) || {};
+    Object.keys(map).forEach(k => { agg[k] = (agg[k] || 0) + (map[k] || 0); });
+  });
+  const entries = Object.keys(agg).map(k => ({ name: k, val: agg[k] })).filter(x => x.val > 0).sort((a, b) => b.val - a.val);
+  const wrap = document.getElementById('catList');
+  if (!entries.length) {
+    wrap.innerHTML = '<div class="empty-state">אין הכנסות רשומות בטווח הנבחר.</div>';
+    return;
+  }
+  const total = entries.reduce((s, x) => s + x.val, 0) || 1;
+  wrap.innerHTML = entries.map(e => {
+    const pct = Math.round((e.val / total) * 100);
+    return (
+      '<div class="cat-row">' +
+        '<div class="cat-head"><span>' + esc(e.name) + '</span><span>' + fmtMoney(e.val) + ' (' + pct + '%)</span></div>' +
+        '<div class="cat-track"><div class="cat-fill" style="width:' + Math.max(2, pct) + '%"></div></div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function renderRecent() {
+  const list = (APP_DATA && APP_DATA.recentTransactions) || [];
+  const wrap = document.getElementById('recentList');
+  if (!list.length) {
+    wrap.innerHTML = '<div class="empty-state">אין תנועות עדיין.</div>';
+    return;
+  }
+  wrap.innerHTML = list.map(t =>
+    '<div class="tx-row">' +
+      '<div>' +
+        '<div class="tx-title">' + esc(t.title) +
+          (t.sec46 ? ' <span class="tag s46">46</span>' : '') +
+          (t.kind === 'income' && t.approved === false ? ' <span class="tag pend">ממתין לאישור</span>' : '') +
+        '</div>' +
+        '<div class="tx-meta">' + esc(t.dateDisplay) + ' · ' + esc(t.category) + (t.notes ? ' · ' + esc(t.notes) : '') + '</div>' +
+      '</div>' +
+      '<div class="tx-amt ' + (t.kind === 'income' ? 'inc' : 'don') + '">' + (t.kind === 'income' ? '+' : '-') + fmtMoney(t.amount, t.amount % 1 ? 2 : 0) + '</div>' +
+    '</div>'
+  ).join('');
+}
+
+function updateIncomePreview() {
+  const box = document.getElementById('incPreview');
+  const amt = Number(document.getElementById('incAmount').value) || 0;
+  const ex = Number(document.getElementById('incExempt').value) || 0;
+  const rate = (APP_DATA && APP_DATA.maaserRate) || 0.1;
+  if (amt <= 0) { box.style.display = 'none'; return; }
+  const taxable = Math.max(0, amt - ex);
+  const due = taxable * rate;
+  box.style.display = 'flex';
+  box.innerHTML = '<span>חייב במעשר: ' + fmtMoney(taxable, 2) + '</span><span>נדרש להפריש (' + Math.round(rate * 100) + '%): ' + fmtMoney(due, 2) + '</span>';
+}
+
+function updateDonationPreview() {
+  const box = document.getElementById('donPreview');
+  const amt = Number(document.getElementById('donAmount').value) || 0;
+  const s46 = document.getElementById('donSec46').checked;
+  const rate = (APP_DATA && APP_DATA.sec46Rate) || 0.35;
+  if (amt <= 0 || !s46) { box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  box.innerHTML = '<span>הערכת זיכוי מס (סעיף 46)</span><span>' + fmtMoney(amt * rate, 2) + '</span>';
+}
+
+// Event bindings
+document.querySelectorAll('#navGrid .nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+
+document.querySelectorAll('#incModeSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#incModeSeg button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const isOnce = btn.dataset.mode === 'once';
+    document.getElementById('formIncomeOnce').style.display = isOnce ? 'block' : 'none';
+    document.getElementById('formIncomeRec').style.display = isOnce ? 'none' : 'block';
+  });
+});
+
+document.querySelectorAll('#donModeSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#donModeSeg button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const isOnce = btn.dataset.mode === 'once';
+    document.getElementById('formDonOnce').style.display = isOnce ? 'block' : 'none';
+    document.getElementById('formDonRec').style.display = isOnce ? 'none' : 'block';
+  });
+});
+
+document.querySelectorAll('[data-fill-inc]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const parts = chip.dataset.fillInc.split('|');
+    document.getElementById('incCategory').value = parts[0];
+    document.getElementById('incDesc').value = parts[1];
+    document.getElementById('incAmount').focus();
+  });
+});
+
+document.querySelectorAll('#recFilters .pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('#recFilters .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    REC_FILTER = p.dataset.filter;
+    renderRecurring();
+  });
+});
+
+document.getElementById('editClass').addEventListener('change', syncEditClassUI);
+document.getElementById('recModalClose').addEventListener('click', closeRecModal);
+document.getElementById('btnCancelRecEdit').addEventListener('click', closeRecModal);
+document.getElementById('recModal').addEventListener('click', ev => {
+  if (ev.target.id === 'recModal') closeRecModal();
+});
+document.getElementById('btnEditEndNow').addEventListener('click', () => {
+  document.getElementById('editEnd').value = APP_DATA.currentYm;
+});
+document.getElementById('btnEditClearEnd').addEventListener('click', () => {
+  document.getElementById('editEnd').value = '';
+});
+
+document.getElementById('incAmount').addEventListener('input', updateIncomePreview);
+document.getElementById('incExempt').addEventListener('input', updateIncomePreview);
+document.getElementById('donAmount').addEventListener('input', updateDonationPreview);
+document.getElementById('donSec46').addEventListener('change', updateDonationPreview);
+
+document.getElementById('btnRefresh').addEventListener('click', async () => {
+  const b = document.getElementById('btnRefresh');
+  b.disabled = true; b.textContent = '...';
+  try {
+    const res = await callServer('getAppData', []);
+    renderAll(res.data);
+    showToast('הנתונים רועננו.', false);
+  } catch (e) { showToast(e.message, true); }
+  finally { b.disabled = false; b.textContent = 'רענון'; }
+});
+
+document.getElementById('btnLock').addEventListener('click', () => {
+  ACTIVE_PIN = '';
+  try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {}
+  showPinGate('');
+});
+
+document.getElementById('formPin').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const keyField = document.getElementById('keyInput');
+  const typedKey = keyField ? keyField.value.trim() : '';
+  const pin = document.getElementById('pinInput').value.trim();
+  const remember = document.getElementById('pinRemember').checked;
+  const btn = document.getElementById('btnPinSubmit');
+  const errEl = document.getElementById('pinErr');
+  if (!ACTIVE_KEY && typedKey) ACTIVE_KEY = typedKey;
+  if (!ACTIVE_KEY) { errEl.textContent = 'נא להזין מפתח גישה או לפתוח מהקישור האישי.'; return; }
+  if (!pin) { errEl.textContent = 'נא להזין קוד גישה.'; return; }
+  errEl.textContent = '';
+  btn.disabled = true; btn.textContent = 'בודק...';
+  ACTIVE_PIN = pin;
+  try {
+    const res = await callServer('getAppData', []);
+    if (remember) {
+      try {
+        localStorage.setItem(KEY_STORAGE_KEY, ACTIVE_KEY);
+        localStorage.setItem(PIN_STORAGE_KEY, pin);
+      } catch (e) {}
+    }
+    showAppShell();
+    renderAll(res.data);
+  } catch (e) {
+    ACTIVE_PIN = '';
+    const m = e && e.message ? e.message : 'שגיאת חיבור';
+    errEl.textContent = m.indexOf('unauthorized') >= 0
+      ? 'מפתח גישה שגוי — בדוק את הקישור האישי.'
+      : (m.indexOf('PIN_INVALID') >= 0 ? 'קוד שגוי — נסה שוב.' : (m.indexOf('PIN_REQUIRED') >= 0 ? 'נא להזין קוד גישה.' : m));
+  } finally {
+    btn.disabled = false; btn.textContent = 'כניסה';
+  }
+});
+
+document.getElementById('formIncomeOnce').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const btn = document.getElementById('btnSubmitInc');
+  btn.disabled = true; btn.textContent = 'שומר...';
+  try {
+    const res = await callServer('addIncome', [{
+      date: document.getElementById('incDate').value,
+      category: document.getElementById('incCategory').value,
+      description: document.getElementById('incDesc').value,
+      amount: document.getElementById('incAmount').value,
+      exempt: document.getElementById('incExempt').value,
+      notes: document.getElementById('incNotes').value
+    }]);
+    document.getElementById('incAmount').value = '';
+    document.getElementById('incExempt').value = '';
+    document.getElementById('incDesc').value = '';
+    document.getElementById('incNotes').value = '';
+    renderAll(res.data);
+    showToast(res.message, false);
+  } catch (e) { showToast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = 'שמירה ואישור הכנסה'; }
+});
+
+document.getElementById('formIncomeRec').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const btn = document.getElementById('btnSubmitIncRec');
+  btn.disabled = true; btn.textContent = 'שומר...';
+  try {
+    const res = await callServer('addRecurringItem', [{
+      classification: 'הכנסת קבע',
+      name: document.getElementById('incRecName').value,
+      incomeCategory: document.getElementById('incRecCat').value,
+      amount: document.getElementById('incRecAmount').value,
+      startYm: document.getElementById('incRecStart').value,
+      endYm: document.getElementById('incRecEnd').value,
+      notes: document.getElementById('incRecNotes').value
+    }]);
+    ev.target.reset();
+    document.getElementById('incRecStart').value = APP_DATA.currentYm;
+    renderAll(res.data);
+    showToast(res.message, false);
+  } catch (e) { showToast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = 'הוספת הכנסת קבע'; }
+});
+
+document.getElementById('formDonOnce').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const btn = document.getElementById('btnSubmitDon');
+  btn.disabled = true; btn.textContent = 'שומר...';
+  try {
+    const res = await callServer('addDonation', [{
+      date: document.getElementById('donDate').value,
+      type: document.getElementById('donType').value,
+      org: document.getElementById('donOrg').value,
+      amount: document.getElementById('donAmount').value,
+      sec46: document.getElementById('donSec46').checked,
+      notes: document.getElementById('donNotes').value
+    }]);
+    document.getElementById('donOrg').value = '';
+    document.getElementById('donAmount').value = '';
+    document.getElementById('donNotes').value = '';
+    document.getElementById('donSec46').checked = false;
+    renderAll(res.data);
+    showToast(res.message, false);
+  } catch (e) { showToast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = 'שמירת תרומה'; }
+});
+
+document.getElementById('formDonRec').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const btn = document.getElementById('btnSubmitDonRec');
+  btn.disabled = true; btn.textContent = 'שומר...';
+  try {
+    const res = await callServer('addRecurringItem', [{
+      classification: 'תרומה',
+      name: document.getElementById('donRecOrg').value,
+      amount: document.getElementById('donRecAmount').value,
+      startYm: document.getElementById('donRecStart').value,
+      endYm: document.getElementById('donRecEnd').value,
+      sec46: document.getElementById('donRecSec46').checked,
+      notes: document.getElementById('donRecNotes').value
+    }]);
+    ev.target.reset();
+    document.getElementById('donRecStart').value = APP_DATA.currentYm;
+    renderAll(res.data);
+    showToast(res.message, false);
+  } catch (e) { showToast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = 'הוספת הוראת קבע'; }
+});
+
+document.getElementById('formRecEdit').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const btn = document.getElementById('btnSaveRecEdit');
+  btn.disabled = true; btn.textContent = 'שומר...';
+  try {
+    const res = await callServer('updateRecurringItem', [{
+      action: 'edit',
+      rowNum: Number(document.getElementById('editRowNum').value),
+      expectedName: document.getElementById('editExpectedName').value,
+      name: document.getElementById('editName').value,
+      classification: document.getElementById('editClass').value,
+      amount: document.getElementById('editAmount').value,
+      incomeCategory: document.getElementById('editIncCat').value,
+      sec46: document.getElementById('editSec46').checked,
+      startYm: document.getElementById('editStart').value,
+      endYm: document.getElementById('editEnd').value,
+      notes: document.getElementById('editNotes').value
+    }]);
+    closeRecModal();
+    renderAll(res.data);
+    showToast(res.message, false);
+  } catch (e) { showToast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = 'שמירת שינויים'; }
+});
+
+// Service Worker & Install Prompt (PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('beforeinstallprompt', ev => {
+  ev.preventDefault();
+  deferredInstallPrompt = ev;
+  const bi = document.getElementById('btnInstall');
+  if (bi) bi.style.display = 'inline-flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const bi = document.getElementById('btnInstall');
+  if (bi) bi.style.display = 'none';
+});
+
+document.getElementById('btnInstall').addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try { await deferredInstallPrompt.userChoice; } catch (e) {}
+  deferredInstallPrompt = null;
+  document.getElementById('btnInstall').style.display = 'none';
+});
+
+(function setupIosHint() {
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(IOS_HINT_KEY) === '1'; } catch (e) {}
+  if (isIos && !isStandalone && !dismissed) {
+    document.getElementById('iosBanner').classList.add('show');
+  }
+  document.getElementById('iosBannerClose').addEventListener('click', () => {
+    document.getElementById('iosBanner').classList.remove('show');
+    try { localStorage.setItem(IOS_HINT_KEY, '1'); } catch (e) {}
+  });
+})();
+
+// Boot — read ?key= once (strip from URL), restore saved key & PIN for 1-tap access
+(async function init() {
+  let savedKey = '';
+  let savedPin = '';
+  try {
+    savedKey = String(localStorage.getItem(KEY_STORAGE_KEY) || '').trim();
+    savedPin = String(localStorage.getItem(PIN_STORAGE_KEY) || '').trim();
+  } catch (e) {}
+
+  try {
+    const qs = new URLSearchParams(window.location.search || '');
+    const urlKey = String(qs.get('key') || '').trim();
+    if (urlKey) {
+      savedKey = urlKey;
+      try { localStorage.setItem(KEY_STORAGE_KEY, urlKey); } catch (e) {}
+      qs.delete('key');
+      const cleanSearch = qs.toString();
+      const cleanUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + (window.location.hash || '');
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+  } catch (e) {}
+
+  ACTIVE_KEY = savedKey;
+  if (!ACTIVE_KEY || !savedPin) {
+    showPinGate('');
+    return;
+  }
+  ACTIVE_PIN = savedPin;
+  showAppShell();
+  try {
+    const res = await callServer('getAppData', []);
+    renderAll(res.data);
+  } catch (e) {
+    const m = (e && e.message) || '';
+    if (m.indexOf('unauthorized') >= 0 || m.indexOf('PIN_INVALID') >= 0 || m.indexOf('PIN_REQUIRED') >= 0) {
+      return;
+    }
+    document.getElementById('initialLoader').style.display = 'none';
+    showToast('תקלה בטעינת הנתונים: ' + m, true);
+  }
+})();
+</script>
+</body>
+</html>
