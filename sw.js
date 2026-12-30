@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maaser-pwa-v4';
+const CACHE_NAME = 'maaser-pwa-v4.1';
 const APP_ASSETS = [
   './',
   './index.html',
