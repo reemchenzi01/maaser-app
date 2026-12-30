@@ -958,18 +958,24 @@ function renderPendingApprovals() {
   }
   card.style.display = 'block';
   const catOpts = (APP_DATA.categories || []);
+  const donTypeOpts = (APP_DATA.donationTypes || ['חד־פעמי', 'התאמה / החזר']);
 
   wrap.innerHTML = list.map(it => {
-    const r = it.rowNum;
-    const catHtml = catOpts.map(c =>
-      '<option value="' + esc(c) + '"' + (c === it.category ? ' selected' : '') + '>' + esc(c) + '</option>'
+    const isDon = it.kind === 'donation';
+    const uid = (isDon ? 'don-' : 'inc-') + it.rowNum;
+    const titleTxt = isDon ? (it.org || it.description) : it.description;
+    const subTxt = isDon ? (it.type || it.category || 'חד־פעמי') : (it.category || 'אחר');
+    const badgeHtml = isDon ? '<span class="tag s46">תרומה</span>' : '<span class="tag inc">הכנסה</span>';
+    const s46Tag = (isDon && it.sec46) ? ' <span class="tag s46">46</span>' : '';
+    const catHtml = (isDon ? donTypeOpts : catOpts).map(c =>
+      '<option value="' + esc(c) + '"' + (c === subTxt ? ' selected' : '') + '>' + esc(c) + '</option>'
     ).join('');
     return (
       '<div class="pending-row">' +
         '<div class="pending-top">' +
           '<div class="pending-info">' +
-            '<div class="p-name">' + esc(it.description) + '</div>' +
-            '<div class="p-meta">' + esc(it.dateDisplay || it.ym) + ' · ' + esc(it.category) + (it.notes ? ' · ' + esc(it.notes) : '') + '</div>' +
+            '<div class="p-name">' + badgeHtml + ' ' + esc(titleTxt) + s46Tag + '</div>' +
+            '<div class="p-meta">' + esc(it.dateDisplay || it.ym) + ' · ' + esc(subTxt) + (it.notes ? ' · ' + esc(it.notes) : '') + '</div>' +
           '</div>' +
           '<div class="pending-amt ' + (it.missingAmount ? 'miss' : '') + '">' +
             (it.missingAmount ? 'ממתין לסכום' : fmtMoney(it.amount, it.amount % 1 ? 2 : 0)) +
@@ -977,25 +983,29 @@ function renderPendingApprovals() {
         '</div>' +
         '<div class="pending-actions">' +
           (it.missingAmount
-            ? '<input type="number" inputmode="decimal" step="0.01" min="0.01" class="inline-amt" placeholder="סכום ₪" id="pend-amt-' + r + '" />' +
-              '<button type="button" class="btn-sm emerald" data-pend-quick="' + r + '" data-pend-desc="' + esc(it.description) + '">שמור ואשר ✓</button>'
-            : '<button type="button" class="btn-sm emerald" data-pend-quick="' + r + '" data-pend-desc="' + esc(it.description) + '" data-pend-fixed="' + it.amount + '">אשר ✓</button>'
+            ? '<input type="number" inputmode="decimal" step="0.01" min="0.01" class="inline-amt" placeholder="סכום ₪" id="pend-amt-' + uid + '" />' +
+              '<button type="button" class="btn-sm emerald" data-pend-quick="' + uid + '" data-pend-kind="' + (isDon ? 'donation' : 'income') + '" data-pend-row="' + it.rowNum + '" data-pend-desc="' + esc(titleTxt) + '">שמור ואשר ✓</button>'
+            : '<button type="button" class="btn-sm emerald" data-pend-quick="' + uid + '" data-pend-kind="' + (isDon ? 'donation' : 'income') + '" data-pend-row="' + it.rowNum + '" data-pend-desc="' + esc(titleTxt) + '" data-pend-fixed="' + it.amount + '">אשר ✓</button>'
           ) +
-          '<button type="button" class="btn-sm" data-pend-toggle="' + r + '">עריכה</button>' +
-          '<button type="button" class="btn-sm danger" data-pend-del="' + r + '" data-pend-desc="' + esc(it.description) + '">מחק</button>' +
+          '<button type="button" class="btn-sm" data-pend-toggle="' + uid + '">עריכה</button>' +
+          '<button type="button" class="btn-sm danger" data-pend-del="' + uid + '" data-pend-kind="' + (isDon ? 'donation' : 'income') + '" data-pend-row="' + it.rowNum + '" data-pend-desc="' + esc(titleTxt) + '">מחק</button>' +
         '</div>' +
-        '<div class="pending-edit-box" id="pend-edit-' + r + '">' +
+        '<div class="pending-edit-box" id="pend-edit-' + uid + '">' +
           '<div class="row-2">' +
-            '<div class="field"><label>תאריך</label><input type="date" id="pe-date-' + r + '" value="' + esc(it.dateIso) + '" /></div>' +
-            '<div class="field"><label>קטגוריה</label><select id="pe-cat-' + r + '">' + catHtml + '</select></div>' +
+            '<div class="field"><label>תאריך</label><input type="date" id="pe-date-' + uid + '" value="' + esc(it.dateIso) + '" /></div>' +
+            '<div class="field"><label>' + (isDon ? 'סוג תרומה' : 'קטגוריה') + '</label><select id="pe-cat-' + uid + '">' + catHtml + '</select></div>' +
           '</div>' +
-          '<div class="field"><label>תיאור</label><input type="text" id="pe-desc-' + r + '" value="' + esc(it.description) + '" /></div>' +
-          '<div class="row-2">' +
-            '<div class="field"><label>סכום שהתקבל (₪)</label><input type="number" inputmode="decimal" step="0.01" min="0.01" id="pe-amt-' + r + '" value="' + (it.amount != null ? it.amount : '') + '" /></div>' +
-            '<div class="field"><label>פטור / החזר</label><input type="number" inputmode="decimal" step="0.01" min="0" id="pe-ex-' + r + '" value="' + (it.exempt || '') + '" /></div>' +
-          '</div>' +
-          '<div class="field"><label>הערות</label><input type="text" id="pe-notes-' + r + '" value="' + esc(it.notes || '') + '" /></div>' +
-          '<button type="button" class="btn-sm emerald" style="width:100%;min-height:42px;" data-pend-save-edit="' + r + '" data-pend-desc="' + esc(it.description) + '">שמור פרטים ואשר ✓</button>' +
+          '<div class="field"><label>' + (isDon ? 'עמותה / מוטב' : 'תיאור') + '</label><input type="text" id="pe-desc-' + uid + '" value="' + esc(titleTxt) + '" /></div>' +
+          (isDon
+            ? '<div class="field"><label>סכום (₪)</label><input type="number" inputmode="decimal" step="0.01" id="pe-amt-' + uid + '" value="' + (it.amount != null ? it.amount : '') + '" /></div>' +
+              '<label class="check-card" for="pe-s46-' + uid + '" style="margin-bottom:10px;padding:9px 12px;"><div><div class="cc-title">מוכר לסעיף 46?</div></div><input type="checkbox" id="pe-s46-' + uid + '"' + (it.sec46 ? ' checked' : '') + ' /></label>'
+            : '<div class="row-2">' +
+                '<div class="field"><label>סכום שהתקבל (₪)</label><input type="number" inputmode="decimal" step="0.01" min="0.01" id="pe-amt-' + uid + '" value="' + (it.amount != null ? it.amount : '') + '" /></div>' +
+                '<div class="field"><label>פטור / החזר</label><input type="number" inputmode="decimal" step="0.01" min="0" id="pe-ex-' + uid + '" value="' + (it.exempt || '') + '" /></div>' +
+              '</div>'
+          ) +
+          '<div class="field"><label>הערות</label><input type="text" id="pe-notes-' + uid + '" value="' + esc(it.notes || '') + '" /></div>' +
+          '<button type="button" class="btn-sm emerald" style="width:100%;min-height:42px;" data-pend-save-edit="' + uid + '" data-pend-kind="' + (isDon ? 'donation' : 'income') + '" data-pend-row="' + it.rowNum + '" data-pend-desc="' + esc(titleTxt) + '">שמור פרטים ואשר ✓</button>' +
         '</div>' +
       '</div>'
     );
@@ -1009,20 +1019,23 @@ function renderPendingApprovals() {
 
   wrap.querySelectorAll('[data-pend-quick]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      const r = Number(btn.dataset.pendQuick);
+      const uid = btn.dataset.pendQuick;
+      const isDon = btn.dataset.pendKind === 'donation';
+      const r = Number(btn.dataset.pendRow);
       const desc = btn.dataset.pendDesc;
       const amt = btn.dataset.pendFixed !== undefined
         ? btn.dataset.pendFixed
-        : (document.getElementById('pend-amt-' + r) || {}).value;
-      if (!amt || Number(amt) <= 0) {
-        showToast('נא להזין סכום גדול מאפס לפני אישור.', true);
+        : (document.getElementById('pend-amt-' + uid) || {}).value;
+      if (!amt || Number(amt) === 0 || (!isDon && Number(amt) <= 0)) {
+        showToast('נא להזין סכום תקין לפני אישור.', true);
         return;
       }
       btn.disabled = true; btn.textContent = '...';
       try {
-        const res = await callServer('approveIncomeRow', [{
+        const res = await callServer(isDon ? 'approveDonationRow' : 'approveIncomeRow', [{
           rowNum: r,
           expectedDescription: desc,
+          expectedOrg: desc,
           amount: amt
         }]);
         renderAll(res.data);
@@ -1036,19 +1049,33 @@ function renderPendingApprovals() {
 
   wrap.querySelectorAll('[data-pend-save-edit]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      const r = Number(btn.dataset.pendSaveEdit);
+      const uid = btn.dataset.pendSaveEdit;
+      const isDon = btn.dataset.pendKind === 'donation';
+      const r = Number(btn.dataset.pendRow);
       btn.disabled = true; btn.textContent = 'שומר...';
       try {
-        const res = await callServer('approveIncomeRow', [{
-          rowNum: r,
-          expectedDescription: btn.dataset.pendDesc,
-          date: document.getElementById('pe-date-' + r).value,
-          category: document.getElementById('pe-cat-' + r).value,
-          description: document.getElementById('pe-desc-' + r).value,
-          amount: document.getElementById('pe-amt-' + r).value,
-          exempt: document.getElementById('pe-ex-' + r).value,
-          notes: document.getElementById('pe-notes-' + r).value
-        }]);
+        const payload = isDon
+          ? {
+              rowNum: r,
+              expectedOrg: btn.dataset.pendDesc,
+              date: document.getElementById('pe-date-' + uid).value,
+              type: document.getElementById('pe-cat-' + uid).value,
+              org: document.getElementById('pe-desc-' + uid).value,
+              amount: document.getElementById('pe-amt-' + uid).value,
+              sec46: document.getElementById('pe-s46-' + uid).checked,
+              notes: document.getElementById('pe-notes-' + uid).value
+            }
+          : {
+              rowNum: r,
+              expectedDescription: btn.dataset.pendDesc,
+              date: document.getElementById('pe-date-' + uid).value,
+              category: document.getElementById('pe-cat-' + uid).value,
+              description: document.getElementById('pe-desc-' + uid).value,
+              amount: document.getElementById('pe-amt-' + uid).value,
+              exempt: document.getElementById('pe-ex-' + uid).value,
+              notes: document.getElementById('pe-notes-' + uid).value
+            };
+        const res = await callServer(isDon ? 'approveDonationRow' : 'approveIncomeRow', [payload]);
         renderAll(res.data);
         showToast(res.message, false);
       } catch (e) {
@@ -1060,14 +1087,16 @@ function renderPendingApprovals() {
 
   wrap.querySelectorAll('[data-pend-del]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      const r = Number(btn.dataset.pendDel);
+      const isDon = btn.dataset.pendKind === 'donation';
+      const r = Number(btn.dataset.pendRow);
       const desc = btn.dataset.pendDesc;
       if (!confirm('למחוק את השורה הלא מאושרת "' + desc + '"?')) return;
       btn.disabled = true; btn.textContent = '...';
       try {
-        const res = await callServer('deletePendingIncomeRow', [{
+        const res = await callServer(isDon ? 'deletePendingDonationRow' : 'deletePendingIncomeRow', [{
           rowNum: r,
-          expectedDescription: desc
+          expectedDescription: desc,
+          expectedOrg: desc
         }]);
         renderAll(res.data);
         showToast(res.message, false);
@@ -1346,7 +1375,7 @@ function renderRecent() {
       '<div>' +
         '<div class="tx-title">' + esc(t.title) +
           (t.sec46 ? ' <span class="tag s46">46</span>' : '') +
-          (t.kind === 'income' && t.approved === false ? ' <span class="tag pend">ממתין לאישור</span>' : '') +
+          (t.approved === false ? ' <span class="tag pend">ממתין לאישור</span>' : '') +
         '</div>' +
         '<div class="tx-meta">' + esc(t.dateDisplay) + ' · ' + esc(t.category) + (t.notes ? ' · ' + esc(t.notes) : '') + '</div>' +
       '</div>' +
