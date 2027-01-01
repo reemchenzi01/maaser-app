@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maaser-pwa-v4.1';
+const CACHE_NAME = 'maaser-pwa-v4.2';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -76,15 +76,24 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Stale-while-revalidate for instant app-shell boot while refreshing in background
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      fetch(req)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+      caches.match('./index.html').then(cached => {
+        const netFetch = fetch(req)
+          .then(res => {
+            if (res && res.status === 200) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then(cache => {
+                cache.put(req, copy.clone()).catch(() => {});
+                cache.put('./index.html', copy).catch(() => {});
+              }).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cached || caches.match('./'));
+        return cached || netFetch;
+      })
     );
     return;
   }

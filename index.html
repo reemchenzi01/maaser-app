@@ -833,6 +833,7 @@
 const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzr88DbNSQMVPvXtpBOY41uiVxJHp14Cwn_fpF3ZHeR57Mufd0YUEwJ72NMja3z9PoFkw/exec';
 const KEY_STORAGE_KEY = 'maaser_access_key_v1';
 const PIN_STORAGE_KEY = 'maaser_device_pin_v1';
+const DATA_CACHE_KEY = 'maaser_app_data_cache_v1';
 const IOS_HINT_KEY = 'maaser_ios_hint_dismissed_v1';
 
 let ACTIVE_KEY = '';
@@ -949,8 +950,11 @@ function switchView(name) {
   if (name === 'recurring' && APP_DATA) renderRecurring();
 }
 
-function renderAll(data) {
+function renderAll(data, fromCache) {
   APP_DATA = data;
+  if (!fromCache) {
+    try { localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {}
+  }
   document.getElementById('initialLoader').style.display = 'none';
   if (data.sheetUrl) SHEET_URL = data.sheetUrl;
   document.getElementById('sheetLink').href = SHEET_URL || '#';
@@ -966,9 +970,10 @@ function renderAll(data) {
     pill.className = 'balance-pill';
   }
   const pendN = (data.pendingApprovals || []).length;
+  const syncSuffix = fromCache ? ' · מרענן ברקע...' : ' · עודכן הרגע';
   document.getElementById('heroSub').textContent =
     data.activeDonationsCount + ' הו״ק תרומה (' + fmtMoney(data.activeDonationsSum) + '/חודש)' +
-    (pendN > 0 ? (' · ' + pendN + ' לאישור') : ' · עודכן הרגע');
+    (pendN > 0 ? (' · ' + pendN + ' לאישור' + (fromCache ? ' · מרענן...' : '')) : syncSuffix);
 
   fillSelect('incCategory', data.categories);
   fillSelect('incRecCat', data.categories);
@@ -1148,11 +1153,8 @@ function renderPendingApprovals() {
     }
   }
 
-  // Auto-open popup once per load when pending items exist
-  if (list.length > 0 && !PENDING_MODAL_AUTO_SHOWN) {
-    PENDING_MODAL_AUTO_SHOWN = true;
-    openPendingModal(false);
-  } else if (list.length === 0 && modalEl && modalEl.classList.contains('open') && !PENDING_OPENED_MANUALLY) {
+  // Keep the banner button only — do NOT auto-open pending approvals popup on load
+  if (list.length === 0 && modalEl && modalEl.classList.contains('open') && !PENDING_OPENED_MANUALLY) {
     closePendingModal();
   }
 
@@ -1743,7 +1745,10 @@ document.getElementById('btnRefresh').addEventListener('click', async () => {
 
 document.getElementById('btnLock').addEventListener('click', () => {
   ACTIVE_PIN = '';
-  try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {}
+  try {
+    localStorage.removeItem(PIN_STORAGE_KEY);
+    localStorage.removeItem(DATA_CACHE_KEY);
+  } catch (e) {}
   showPinGate('');
 });
 
@@ -1968,16 +1973,39 @@ document.getElementById('btnInstall').addEventListener('click', async () => {
   }
   ACTIVE_PIN = savedPin;
   showAppShell();
+  let hadCache = false;
+  let oldBal = 0;
+  let oldPendN = 0;
+  try {
+    const rawCache = localStorage.getItem(DATA_CACHE_KEY);
+    if (rawCache) {
+      const parsed = JSON.parse(rawCache);
+      if (parsed && parsed.data) {
+        hadCache = true;
+        oldBal = Number(parsed.data.balance) || 0;
+        oldPendN = (parsed.data.pendingApprovals || []).length;
+        renderAll(parsed.data, true);
+      }
+    }
+  } catch (e) {}
   try {
     const res = await callServer('getAppData', []);
-    renderAll(res.data);
+    const newBal = Number(res.data && res.data.balance) || 0;
+    const newPendN = ((res.data && res.data.pendingApprovals) || []).length;
+    renderAll(res.data, false);
+    if (hadCache && (Math.abs(newBal - oldBal) >= 0.01 || newPendN !== oldPendN)) {
+      showToast(
+        'הנתונים עודכנו — יתרה: ' + fmtMoney(newBal, 2) + (newPendN > oldPendN ? ' · נוספו פריטים לאישור' : ''),
+        false
+      );
+    }
   } catch (e) {
     const m = (e && e.message) || '';
     if (m.indexOf('unauthorized') >= 0 || m.indexOf('PIN_INVALID') >= 0 || m.indexOf('PIN_REQUIRED') >= 0) {
       return;
     }
     document.getElementById('initialLoader').style.display = 'none';
-    showToast('תקלה בטעינת הנתונים: ' + m, true);
+    if (!hadCache) showToast('תקלה בטעינת הנתונים: ' + m, true);
   }
 })();
 </script>
